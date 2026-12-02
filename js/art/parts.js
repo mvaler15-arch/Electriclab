@@ -442,10 +442,11 @@ function meterPart(letter, name, accent) {
         }
       }
       return `${base(-50, 50, -14, 14)}
-        <g filter="url(#f-shadow)"><rect x="-30" y="-58" width="60" height="52" rx="6" fill="${accent}"/><rect x="-26" y="-54" width="52" height="44" rx="4" fill="#2b2f36"/></g>
+        <g filter="url(#f-shadow)"><rect x="-30" y="-58" width="60" height="52" rx="6" fill="${accent}"/></g>
+        <g data-up="0 -32"><rect x="-26" y="-54" width="52" height="44" rx="4" fill="#2b2f36"/>
         <rect x="-21" y="-50" width="42" height="18" rx="2" fill="#c8d6b0"/>
-        <text x="0" y="-37" class="lcd lcd-dark" text-anchor="middle">${txt.replace('.', ',')}</text>
-        <text x="0" y="-17" class="rl" text-anchor="middle" fill="#fff" font-size="12">${letter}</text>
+        <text y="-37" x="0" class="lcd lcd-dark" text-anchor="middle">${txt.replace('.', ',')}</text>
+        <text y="-17" x="0" class="rl" text-anchor="middle" fill="#fff" font-size="12">${letter}</text></g>
         ${lead('-40,0 -24,0 -18,-8', 2.4, '#d62828')}${lead('40,0 24,0 18,-8', 2.4, '#222')}
         <circle cx="-40" cy="0" r="7" fill="#d62828"/><circle cx="-40" cy="0" r="3.6" fill="url(#g-brass)"/>
         <circle cx="40" cy="0" r="7" fill="#222"/><circle cx="40" cy="0" r="3.6" fill="url(#g-brass)"/>

@@ -197,3 +197,19 @@ export function makeComponent(type, id, props = {}, state = {}) {
 export function nominalPower(c) {
   return (c.props.Vn ** 2) / c.props.R;
 }
+
+/**
+ * Inverteix un component de dos borns: el gira 180° i intercanvia els seus borns als cables,
+ * de manera que els cables continuen arribant al mateix lloc però el component queda al revés.
+ * (Només girar-lo no canviaria res elèctricament: els cables van lligats al nom del born.)
+ */
+export function flipPart(circuit, c) {
+  const t = MODELS[c.type].terminals;
+  if (t.length !== 2) return;
+  const [t1, t2] = t;
+  // A les vistes realistes «dretes» el gir es resumeix en 0° o 180°: cal invertir-lo també perquè es vegi.
+  if (c.rx == null) c.rrot = ((c.rrot ?? (c.rot === 180 ? 180 : 0)) + 180) % 360;
+  else c.rrot = (((c.rrot ?? c.rot) || 0) + 180) % 360;
+  c.rot = ((c.rot || 0) + 180) % 360;
+  for (const w of circuit.wires) for (const e of [w.a, w.b]) if (e.c === c.id) e.t = e.t === t1 ? t2 : e.t === t2 ? t1 : e.t;
+}

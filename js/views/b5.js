@@ -3,6 +3,7 @@ import { h, icon } from '../ui/dom.js';
 import { blockPage, intro, panel, idea, keyList, modelNote, lay, circuitSim, simCard, readout, predict, isVisual, isAdv, seg, formula } from './common.js';
 import { explorer } from '../widgets/explorer.js';
 import { CircuitModel } from '../lab/model.js';
+import { flipPart } from '../engine/models.js';
 import { slider } from '../ui/controls.js';
 import { fmt, fmtU } from '../engine/format.js';
 import { generatorSection } from '../scenes/generators.js';
@@ -112,14 +113,14 @@ function receptorsSection(el, ctx) {
       const extra = h('div', { class: 'side' }, panel(info.t, h('p', { html: info.html })));
       const src = ex.model.circuit.components.find((c) => ['battery', 'supply'].includes(c.type));
       if (cur === 'motor') {
-        extra.append(panel('Prova-ho', h('button', { class: 'btn primary', onclick: () => { src.rot = (src.rot + 180) % 360; ex.model.changed(); } }, icon('rotate'), 'Inverteix la polaritat de la pila'),
+        extra.append(panel('Prova-ho', h('button', { class: 'btn primary', onclick: () => { flipPart(ex.model.circuit, src); ex.model.changed(); } }, icon('rotate'), 'Inverteix la polaritat de la pila'),
           h('p', { class: 'model-note' }, 'Model educatiu: el motor es representa com una resistència; la velocitat és proporcional a la intensitat.')));
       }
       if (cur === 'led') {
         const R = ex.model.comp('R');
         const s = slider({ label: 'Resistència limitadora', min: 0, max: 470, step: 10, value: 150, unit: 'Ω', color: 'var(--c-res)', oninput: (v) => { R.props.R = Math.max(0.5, v); ex.model.update(); } });
         extra.append(panel('Prova-ho', s.el,
-          h('button', { class: 'btn small', onclick: () => { const K = ex.model.comp('K'); K.rot = (K.rot + 180) % 360; ex.model.changed(); } }, 'Gira el LED (polaritat)'),
+          h('button', { class: 'btn small', onclick: () => { flipPart(ex.model.circuit, ex.model.comp('K')); ex.model.changed(); } }, 'Gira el LED (polaritat)'),
           h('button', { class: 'btn small', onclick: () => { ex.model.comp('K').state.burnt = false; ex.model.changed(); } }, 'Posa un LED nou'),
           idea('Si treus la resistència (0 Ω), la intensitat és massa gran i el LED es crema.', 'warn')));
       }

@@ -61,6 +61,8 @@ function header() {
   const paintSound = () => soundBtn.replaceChildren(icon(store.settings.sound ? 'sound' : 'mute'));
   soundBtn.addEventListener('click', () => { setSetting('sound', !store.settings.sound); if (!store.settings.sound) stopAllSound(); paintSound(); toast(store.settings.sound ? 'So activat' : 'So silenciat'); });
   paintSound();
+  const resetBtn = h('button', { class: 'icon-btn', 'aria-label': 'Reinicia aquesta pàgina', title: 'Reinicia aquesta pàgina (torna a començar les simulacions i l\'activitat)' }, icon('reset'));
+  resetBtn.addEventListener('click', () => { reloadView(); toast('Pàgina reiniciada'); });
   const fsBtn = h('button', { class: 'icon-btn', 'aria-label': 'Pantalla completa (pissarra digital)', title: 'Pantalla completa' }, icon('expand'));
   fsBtn.addEventListener('click', togglePresent);
   const menuBtn = h('button', { class: 'icon-btn menu-btn', 'aria-label': 'Menú', 'aria-expanded': 'false', 'aria-controls': 'sidebar' }, icon('menu'));
@@ -76,8 +78,11 @@ function header() {
     crumb,
     h('div', { class: 'header-tools' },
       h('div', { class: 'level-switch', role: 'group', 'aria-label': 'Nivell de dificultat' }, levelBtns),
-      soundBtn, themeBtn, fsBtn));
+      resetBtn, soundBtn, themeBtn, fsBtn));
 }
+
+/** Torna a construir la pàgina actual des de zero (sense perdre el progrés desat). */
+export function reloadView() { route(true); }
 
 export function togglePresent() {
   const on = !document.body.classList.contains('presenting');

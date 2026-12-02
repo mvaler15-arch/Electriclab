@@ -6,7 +6,7 @@ import { h, icon, toast, clear } from '../ui/dom.js';
 import { CircuitModel, validateImport } from '../lab/model.js';
 import { CircuitView, WIRE_COLORS } from '../lab/view.js';
 import { PARTS } from '../art/parts.js';
-import { MODELS, LED_COLORS, makeComponent, nominalPower } from '../engine/models.js';
+import { MODELS, LED_COLORS, makeComponent, nominalPower, flipPart } from '../engine/models.js';
 import { fmt, fmtU, parseNum } from '../engine/format.js';
 import { snap, GRID } from '../lab/geometry.js';
 import { PRESETS, presetById } from '../data/circuits.js';
@@ -119,6 +119,7 @@ export function labView(main, rest, query) {
     tbtn('rotate', 'Gira (R)', rotateSel),
     tbtn('copy', 'Duplica (Ctrl+D)', duplicateSel),
     tbtn('trash', 'Esborra (Supr)', deleteSel),
+    tbtn('reset', 'Comença de nou: buida la mesa (es pot desfer)', () => { newCircuit(); toast('Mesa buida. Pots desfer-ho amb Desfés.'); }),
     h('span', { class: 'sep' }),
     tbtn('plus', 'Apropa', () => views.forEach((v) => v.zoomBy(1.2))),
     tbtn('minus', 'Allunya', () => views.forEach((v) => v.zoomBy(1 / 1.2))),
@@ -326,7 +327,7 @@ export function labView(main, rest, query) {
     if (c.type === 'breaker') actions.append(h('button', { class: 'btn small', onclick: () => model.operate(c.id) }, c.state.on ? 'Desconnecta' : 'Rearma'));
     if (c.type === 'lamp' && !c.state.burnt) actions.append(h('button', { class: 'btn small', onclick: () => model.operate(c.id) }, c.state.unscrewed ? 'Enrosca la bombeta' : 'Desenrosca la bombeta'));
     if ((c.type === 'lamp' || c.type === 'led') && c.state.burnt) actions.append(h('button', { class: 'btn small primary', onclick: () => model.operate(c.id) }, 'Canvia per un de nou'));
-    if (MODELS[c.type].polarized) actions.append(h('button', { class: 'btn small', onclick: () => { model.checkpoint(); c.rot = ((c.rot || 0) + 180) % 360; model.changed(); } }, 'Inverteix la polaritat'));
+    if (MODELS[c.type].polarized) actions.append(h('button', { class: 'btn small', onclick: () => { model.checkpoint(); flipPart(model.circuit, c); model.changed(); } }, 'Inverteix la polaritat'));
     actions.append(h('button', { class: 'btn small', onclick: rotateSel }, icon('rotate'), 'Gira'));
     actions.append(h('button', { class: 'btn small', onclick: deleteSel }, icon('trash'), 'Esborra'));
     inspector.append(actions);

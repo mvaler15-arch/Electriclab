@@ -54,13 +54,17 @@ function scenario(main, f) {
     if (!id) { toast('Primer selecciona l\'element que creus que falla'); return; }
     if (!type) { toast('Tria el tipus d\'avaria'); return; }
     tries++;
-    if (id === f.target.id && type === f.target.type) {
-      const target = m.comp(id) || m.circuit.wires.find((x) => x.id === id);
+    const near = f.near?.(m.circuit, id, type);
+    if ((id === f.target.id && type === f.target.type) || f.accept?.(m.circuit, id, type)) {
+      const tid = f.target.id;
+      const target = m.comp(tid) || m.circuit.wires.find((x) => x.id === tid);
       m.checkpoint(); f.fix(m.circuit, target); m.changed();
       solved = true; mark('faults', f.id, { tries, hints: hintN });
       const [what, why, measure, fixT] = f.ex;
       result.className = 'task-fb ok';
       result.replaceChildren(h('b', {}, 'Avaria trobada i reparada!'), h('dl', { class: 'facts', style: { marginTop: '8px' } }, h('dt', {}, 'Quina avaria'), h('dd', {}, what), h('dt', {}, 'Per què fallava'), h('dd', {}, why), h('dt', {}, 'Com es detecta'), h('dd', {}, measure), h('dt', {}, 'Solució'), h('dd', {}, fixT)));
+    } else if (near) {
+      result.className = 'task-fb ko'; result.textContent = near;
     } else if (id === f.target.id) {
       result.className = 'task-fb ko'; result.textContent = 'Has trobat l\'element que falla, però el tipus d\'avaria no és aquest. Torna-ho a pensar.';
     } else {

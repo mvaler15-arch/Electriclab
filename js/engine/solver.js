@@ -271,7 +271,7 @@ function buildResult(circuit, net, sol, mode, issues) {
         r.V = (volt(c.id, 'pos') ?? 0) - (volt(c.id, 'neg') ?? 0);
         r.P = r.V * r.I;                 // potència lliurada al circuit exterior
         r.emf = s ? s.V : 0;
-        if (Math.abs(r.I) > 1e-9) anyCurrent = true;
+        if (Math.abs(r.I) > 1e-6) anyCurrent = true;
         res.totalPowerSupplied += r.P;
         if (c.type === 'battery' && mode === 'ideal' && Math.abs(r.I) > I_HIGH_BATTERY) {
           issues.push({ type: 'highCurrent', ids: [c.id] });

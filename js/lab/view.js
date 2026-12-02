@@ -17,7 +17,8 @@ const WIRE_COLORS = ['#d62828', '#222831', '#1d6fd8', '#e0a800', '#2e9d43', '#e8
 /** Text sempre llegible encara que el component estigui girat. */
 function upright(str, rot) {
   if (!rot) return str;
-  return str.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"/g, (m, x, y) => `${m} transform="rotate(${-rot} ${x} ${+y - 4})"`);
+  return str.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"/g, (m, x, y) => `${m} transform="rotate(${-rot} ${x} ${+y - 4})"`)
+    .replace(/<g data-up="(-?[\d.]+) (-?[\d.]+)"/g, (m, x, y) => `<g transform="rotate(${-rot} ${x} ${y})"`); // pantalles: es giren senceres
 }
 
 function speedFor(I) { return 18 + 46 * Math.log10(1 + Math.abs(I) * 1000); }

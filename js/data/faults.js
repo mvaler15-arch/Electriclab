@@ -1,9 +1,11 @@
 /**
  * Escenaris de «Detecta l'avaria». Cada escenari té una avaria oculta (target) que l'alumne ha de
  * localitzar seleccionant l'element i triant el tipus d'avaria. fix() la repara.
+ * accept(c, id, tipus): altres respostes també correctes · near(c, id, tipus): resposta «a prop» (retorna un missatge).
  */
 import { presetById } from './circuits.js';
 import { lay } from '../lab/lay.js';
+import { flipPart } from '../engine/models.js';
 
 export const FAULT_TYPES = [
   ['fos', 'Fos, trencat o defectuós'], ['esgotada', 'Pila esgotada'], ['cable', 'Cable trencat per dins'], ['polaritat', 'Polaritat invertida'],
@@ -13,6 +15,9 @@ export const FAULT_TYPES = [
 
 const P = (id) => presetById(id).make();
 const C = (c, id) => c.components.find((x) => x.id === id);
+const flip = (c, k) => flipPart(c, k);
+/** Cables que toquen un component (per acceptar com a resposta el cable mal connectat). */
+const touches = (c, id, compId) => c.wires.some((w) => w.id === id && (w.a.c === compId || w.b.c === compId));
 const W = (c, a, b) => c.wires.find((w) => `${w.a.c}.${w.a.t}` === a && `${w.b.c}.${w.b.t}` === b);
 
 export const FAULTS = [
@@ -37,10 +42,10 @@ export const FAULTS = [
     ex: ['El fusible estava fos.', 'Una sobreintensitat (el curtcircuit provocat pel polsador) l\'havia fos i havia obert el circuit.', 'Tota la tensió de la pila apareixia entre els borns del fusible.', 'S\'ha substituït el fusible per un de nou de la mateixa intensitat.'],
     fix: (c, k) => { k.state.blown = false; k.state.heat = 0; } },
   { id: 'f5', title: 'El LED no s\'encén', sym: 'Un LED amb la seva resistència no fa llum.',
-    make: () => { const c = P('led'); C(c, 'D').rot = 270; return c; }, target: { id: 'D', type: 'polaritat' },
+    make: () => { const c = P('led'); flip(c, C(c, 'D')); return c; }, target: { id: 'D', type: 'polaritat' }, accept: (c, id, t) => id === 'D' && t === 'connexio',
     hints: ['El LED té polaritat: l\'ànode (+) i el càtode (−).', 'Mira cap a quin born de la pila va la pota llarga.', 'Mesura la tensió al LED: és positiva o negativa?'],
     ex: ['El LED estava connectat al revés.', 'Un LED només deixa passar el corrent de l\'ànode al càtode.', 'El LED tenia tota la tensió de la pila però en sentit invers, i l\'amperímetre marcava 0.', 'S\'ha girat el LED.'],
-    fix: (c, k) => { k.rot = 90; } },
+    fix: (c, k) => { flip(c, k); } },
   { id: 'f6', title: 'El LED amb prou feines brilla', sym: 'El LED no fa llum o en fa moltíssim poca.',
     make: () => { const c = P('led'); C(c, 'R').props.R = 22000; return c; }, target: { id: 'R', type: 'valor' },
     hints: ['La polaritat del LED és correcta?', 'Mesura la intensitat del circuit.', 'Desconnecta la resistència i mesura-la.'],
@@ -48,6 +53,7 @@ export const FAULTS = [
     fix: (c, k) => { k.props.R = 150; } },
   { id: 'f7', title: 'El LED s\'ha cremat', sym: 'En connectar el circuit, el LED ha fet un flaix i s\'ha apagat per sempre.',
     make: () => { const c = P('led'); C(c, 'R').props.R = 1; return c; }, target: { id: 'R', type: 'valor' },
+    near: (c, id) => (id === 'D' ? 'Sí, el LED està cremat. Però per què s\'ha cremat? Si només el canvies, el nou també es cremarà: busca la causa.' : null),
     hints: ['Què limita la intensitat d\'un LED?', 'Mesura la resistència en sèrie amb el LED.', 'Un LED vermell vol uns 20 mA.'],
     ex: ['La resistència era massa petita (1 Ω).', 'La intensitat era molt més gran que la que admet el LED i el va cremar.', 'Amb l\'ohmímetre es veu que la resistència és d\'1 Ω.', 'S\'ha posat una resistència de 150 Ω i un LED nou.'],
     fix: (c, k) => { k.props.R = 150; C(c, 'D').state.burnt = false; } },
@@ -57,7 +63,7 @@ export const FAULTS = [
     ex: ['L\'interruptor estava avariat: els contactes no es tocaven.', 'Encara que la palanca indiqués ON, el circuit era obert.', 'Amb l\'interruptor «tancat» hi havia 4,5 V entre els seus borns.', 'S\'ha substituït l\'interruptor.'],
     fix: (c, k) => { k.props.fault = undefined; } },
   { id: 'f9', title: 'El passadís no funciona bé', sym: 'Llum des de dos punts: des d\'un dels commutadors no sempre es pot apagar o encendre.',
-    make: () => { const c = P('twopoint'); const w = W(c, 'B.pos', 'C1.1'); w.b = { c: 'C1', t: '2' }; const w2 = W(c, 'C1.2', 'C2.3'); w2.a = { c: 'C1', t: '1' }; return c; }, target: { id: 'C1', type: 'connexio' },
+    make: () => { const c = P('twopoint'); const w = W(c, 'B.pos', 'C1.1'); w.b = { c: 'C1', t: '2' }; const w2 = W(c, 'C1.2', 'C2.3'); w2.a = { c: 'C1', t: '1' }; return c; }, target: { id: 'C1', type: 'connexio' }, accept: (c, id, t) => t === 'connexio' && c.wires.some((w) => w.id === id && ((w.a.c === 'B' && w.b.c === 'C1') || (w.a.c === 'C1' && w.a.t === '1'))),
     hints: ['Prova totes les combinacions dels dos commutadors.', 'Quin born del commutador és el comú?', 'La pila s\'ha de connectar al born comú (1).'],
     ex: ['El commutador C1 estava mal connectat.', 'La pila anava a una sortida (2) en lloc del born comú (1).', 'En una de les posicions, accionar C2 no canviava res.', 'S\'ha connectat la pila al born 1 i el pont al born 2.'],
     fix: (c) => { const w = c.wires.find((x) => x.a.c === 'B' && x.a.t === 'pos'); w.b = { c: 'C1', t: '1' }; const w2 = c.wires.find((x) => x.a.c === 'C1' && x.a.t === '1' && x.b.c === 'C2'); w2.a = { c: 'C1', t: '2' }; } },
@@ -68,6 +74,7 @@ export const FAULTS = [
     fix: (c, w) => { w.broken = false; } },
   { id: 'f11', title: 'La pila s\'escalfa', sym: 'La bombeta no s\'encén i la pila s\'escalfa molt.',
     make: () => { const c = P('basic'); c.wires.push({ id: 'w9', a: { c: 'L', t: 'a' }, b: { c: 'L', t: 'b' } }); return c; }, target: { id: 'w9', type: 'curt' },
+    near: (c, id) => (id === 'L' ? 'La bombeta està bé. Mira què hi ha connectat als seus borns.' : null),
     hints: ['Si la pila s\'escalfa, la intensitat és molt gran.', 'Hi ha algun camí sense receptor?', 'Mira els cables connectats als borns de la bombeta.'],
     ex: ['Hi havia un curtcircuit: un cable unia els dos borns de la bombeta.', 'El corrent anava pel cable (resistència quasi nul·la) i no per la bombeta.', 'La tensió de la bombeta era quasi 0 V i la intensitat, enorme.', 'S\'ha tret el cable que sobrava.'],
     fix: (c, w) => { c.wires = c.wires.filter((x) => x !== w); } },
@@ -76,15 +83,15 @@ export const FAULTS = [
       [['G.pos', 'Q.a'], ['Q.b', 'J1.n'], ['J1.n', 'J2.n'], ['J2.n', 'J3.n'], ['J1.n', 'S1.a'], ['J2.n', 'S2.a'], ['J3.n', 'S3.a'], ['S1.b', 'L1.a'], ['S2.b', 'L2.a'], ['S3.b', 'L3.a'], ['L1.b', 'N1.n'], ['L2.b', 'N2.n'], ['L3.b', 'N3.n'], ['N1.n', 'N2.n'], ['N2.n', 'N3.n'], ['N1.n', 'G.neg']]),
     target: { id: 'Q', type: 'sobrecarrega' },
     hints: ['Tanca els tres interruptors i espera.', 'Mesura la intensitat total amb l\'amperímetre.', 'Compara-la amb la intensitat nominal del PIA (1 A).'],
-    ex: ['Hi havia una sobrecàrrega.', 'Cada bombeta consumeix 0,4 A: les tres juntes, 1,2 A, més que l\'1 A del PIA.', 'L\'amperímetre en sèrie amb el PIA marcava 1,2 A.', 'Cal repartir els llums en dos circuits o posar una protecció adequada a la instal·lació (aquí s\'ha posat un PIA de 2 A).'],
+    ex: ['Hi havia una sobrecàrrega.', 'Cada bombeta consumeix 0,4 A: les tres juntes, 1,2 A, més que l\'1 A del PIA.', 'L\'amperímetre en sèrie amb el PIA marcava 1,2 A.', 'Cal repartir els llums en dos circuits, cadascun amb el seu PIA. (Aquí, com que els cables suporten 2 A, s\'ha canviat el PIA per un de 2 A.)'],
     fix: (c, k) => { k.props.In = 2; k.state.on = true; k.state.heat = 0; } },
   { id: 'f13', title: 'La bombeta s\'apaga en mesurar', sym: 'En connectar l\'amperímetre per mesurar, la bombeta s\'ha apagat.',
-    make: () => { const c = P('basic'); c.components.push({ id: 'A', type: 'ammeter', x: 380, y: 0, rot: 90, props: {}, state: {} }); c.wires.push({ id: 'w5', a: { c: 'A', t: 'pos' }, b: { c: 'L', t: 'a' } }, { id: 'w6', a: { c: 'A', t: 'com' }, b: { c: 'L', t: 'b' } }); return c; }, target: { id: 'A', type: 'instrument' },
+    make: () => { const c = P('basic'); c.components.push({ id: 'A', type: 'ammeter', x: 380, y: 0, rot: 90, props: {}, state: {} }); c.wires.push({ id: 'w5', a: { c: 'A', t: 'pos' }, b: { c: 'L', t: 'a' } }, { id: 'w6', a: { c: 'A', t: 'com' }, b: { c: 'L', t: 'b' } }); return c; }, target: { id: 'A', type: 'instrument' }, accept: (c, id, t) => ['instrument', 'connexio'].includes(t) && (id === 'A' || touches(c, id, 'A')),
     hints: ['Com s\'ha de connectar un amperímetre?', 'Un amperímetre gairebé no té resistència.', 'Si el connectes en paral·lel amb la bombeta, què passa?'],
     ex: ['L\'amperímetre estava connectat en paral·lel amb la bombeta.', 'Com que gairebé no té resistència, curtcircuitava la bombeta.', 'L\'amperímetre marcava una intensitat altíssima i la bombeta 0 V.', 'S\'ha connectat l\'amperímetre en sèrie.'],
     fix: (c) => { c.wires = c.wires.filter((w) => w.a.c !== 'A' && w.b.c !== 'A'); const w = c.wires.find((x) => x.a.c === 'B' && x.a.t === 'pos'); w.b = { c: 'A', t: 'pos' }; c.wires.push({ id: 'w7', a: { c: 'A', t: 'com' }, b: { c: 'L', t: 'a' } }); } },
   { id: 'f14', title: 'El voltímetre marca, però la bombeta no fa llum', sym: 'Has afegit un voltímetre i ara la bombeta no s\'encén. El voltímetre marca 4,5 V.',
-    make: () => { const c = P('basic'); c.components.push({ id: 'V', type: 'voltmeter', x: 0, y: -100, rot: 0, props: {}, state: {} }); c.wires = [{ id: 'w1', a: { c: 'B', t: 'pos' }, b: { c: 'V', t: 'pos' } }, { id: 'w2', a: { c: 'V', t: 'com' }, b: { c: 'L', t: 'a' } }, { id: 'w3', a: { c: 'L', t: 'b' }, b: { c: 'B', t: 'neg' } }]; return c; }, target: { id: 'V', type: 'instrument' },
+    make: () => { const c = P('basic'); c.components.push({ id: 'V', type: 'voltmeter', x: 0, y: -100, rot: 0, props: {}, state: {} }); c.wires = [{ id: 'w1', a: { c: 'B', t: 'pos' }, b: { c: 'V', t: 'pos' } }, { id: 'w2', a: { c: 'V', t: 'com' }, b: { c: 'L', t: 'a' } }, { id: 'w3', a: { c: 'L', t: 'b' }, b: { c: 'B', t: 'neg' } }]; return c; }, target: { id: 'V', type: 'instrument' }, accept: (c, id, t) => ['instrument', 'connexio'].includes(t) && (id === 'V' || touches(c, id, 'V')),
     hints: ['Un voltímetre té una resistència molt gran.', 'On està connectat el voltímetre: en sèrie o en paral·lel?', 'Per mesurar una tensió, el voltímetre va en paral·lel.'],
     ex: ['El voltímetre estava connectat en sèrie.', 'La seva resistència enorme obre el circuit i la bombeta no rep corrent.', 'Marcava tota la tensió de la pila perquè mesurava entre els seus extrems oberts.', 'S\'ha connectat el voltímetre en paral·lel amb la bombeta.'],
     fix: (c) => { c.wires = [{ id: 'w1', a: { c: 'B', t: 'pos' }, b: { c: 'L', t: 'a' } }, { id: 'w3', a: { c: 'L', t: 'b' }, b: { c: 'B', t: 'neg' } }, { id: 'w4', a: { c: 'V', t: 'pos' }, b: { c: 'L', t: 'a' } }, { id: 'w5', a: { c: 'V', t: 'com' }, b: { c: 'L', t: 'b' } }]; } },
@@ -94,31 +101,32 @@ export const FAULTS = [
     ex: ['La bombeta L1 estava fosa.', 'En paral·lel, l\'altra branca continua funcionant.', 'L1 tenia 4,5 V entre borns però no hi passava corrent; l\'ohmímetre marcava OL.', 'S\'ha canviat la bombeta.'],
     fix: (c, k) => { k.state.burnt = false; } },
   { id: 'f16', title: 'El motor no gira mai', sym: 'Un inversor de gir: el motor no gira en cap posició del commutador.',
-    make: () => { const c = P('motorrev'); W(c, 'X.4', 'M.b').a = { c: 'X', t: '3' }; return c; }, target: { id: 'X', type: 'connexio' },
+    make: () => { const c = P('motorrev'); W(c, 'X.4', 'M.b').a = { c: 'X', t: '3' }; return c; }, target: { id: 'X', type: 'connexio' }, accept: (c, id, t) => t === 'connexio' && touches(c, id, 'M'),
     hints: ['Mira a quins borns del commutador de creuament van els cables del motor.', 'Els dos borns del motor han d\'anar a borns diferents (3 i 4).', 'Si els dos borns del motor estan al mateix punt, quina tensió tenen?'],
     ex: ['El motor estava mal connectat al commutador de creuament.', 'Els dos cables del motor anaven al born 3: el motor tenia 0 V.', 'El voltímetre marcava 0 V als borns del motor.', 'S\'ha connectat un borne del motor al 3 i l\'altre al 4.'],
     fix: (c) => { const w = c.wires.find((x) => x.b.c === 'M' && x.b.t === 'b'); w.a = { c: 'X', t: '4' }; } },
   { id: 'f17', title: 'El timbre no sona', sym: 'Prems el polsador del timbre, però no sona.',
-    make: () => { const c = P('bell'); C(c, 'Z').rot = 90; return c; }, target: { id: 'Z', type: 'polaritat' },
+    make: () => { const c = P('bell'); flip(c, C(c, 'Z')); return c; }, target: { id: 'Z', type: 'polaritat' }, accept: (c, id, t) => id === 'Z' && t === 'connexio',
     hints: ['El brunzidor té polaritat.', 'Mesura la tensió del brunzidor mentre prems.', 'És positiva al born +?'],
     ex: ['El brunzidor estava connectat amb la polaritat invertida.', 'Un brunzidor actiu només funciona amb el + al pol positiu.', 'Mentre es premia, la tensió del brunzidor era −4,5 V.', 'S\'ha girat el brunzidor.'],
-    fix: (c, k) => { k.rot = 270; } },
+    fix: (c, k) => { flip(c, k); } },
   { id: 'f18', title: 'Dues piles i cap llum', sym: 'Dues piles d\'1,5 V en sèrie haurien de donar 3 V, però la bombeta no s\'encén.',
-    make: () => { const c = P('cells'); C(c, 'B2').rot = 90; return c; }, target: { id: 'B2', type: 'polaritat' },
+    make: () => { const c = P('cells'); flip(c, C(c, 'B2')); return c; }, target: { id: 'B2', type: 'polaritat' }, accept: (c, id, t) => id === 'B2' && t === 'connexio',
     hints: ['Mesura la tensió de cada pila.', 'Mesura la tensió total del conjunt.', 'En sèrie, el + d\'una pila s\'ha d\'unir al − de la següent.'],
     ex: ['Una de les piles estava invertida.', 'Les tensions es restaven: 1,5 V − 1,5 V = 0 V.', 'Cada pila marcava 1,5 V, però el conjunt 0 V.', 'S\'ha girat la pila B2.'],
-    fix: (c, k) => { k.rot = 270; } },
+    fix: (c, k) => { flip(c, k); } },
   { id: 'f19', title: 'El timbre no para de sonar', sym: 'El brunzidor sona tota l\'estona i només para quan prems el botó.',
     make: () => { const c = P('bell'); C(c, 'P1').type = 'pushNC'; return c; }, target: { id: 'P1', type: 'equivocat' },
     hints: ['Quin tipus de polsador fa servir el timbre?', 'Fixa\'t en el color i les lletres del polsador.', 'NO: normalment obert · NT: normalment tancat.'],
     ex: ['S\'havia muntat un polsador NT en lloc d\'un NO.', 'El NT està tancat en repòs: el timbre sonava sense prémer.', 'Sense prémer, la tensió entre els borns del polsador era 0 V (contactes tancats).', 'S\'ha posat un polsador NO.'],
     fix: (c, k) => { k.type = 'pushNO'; } },
   { id: 'f20', title: 'La bombeta s\'ha fos de seguida', sym: 'En tancar l\'interruptor, la bombeta ha fet molta llum un instant i s\'ha fos.',
-    make: () => { const c = P('switch'); C(c, 'B').props.V = 9; C(c, 'L').props.Vn = 1.5; C(c, 'L').props.R = 5; C(c, 'S').state.closed = true; return c; }, target: { id: 'L', type: 'valor' },
+    make: () => { const c = P('switch'); C(c, 'B').props.V = 9; C(c, 'L').props.Vn = 1.5; C(c, 'L').props.R = 5; C(c, 'S').state.closed = true; return c; }, target: { id: 'L', type: 'valor' }, accept: (c, id, t) => id === 'B' && t === 'valor',
+    near: (c, id) => (id === 'L' ? 'Sí, la bombeta està fosa. Però per què? Si la canvies per una d\'igual, es tornarà a fondre: compara la seva tensió amb la de la pila.' : null),
     hints: ['Quina tensió té la pila?', 'Mira les característiques de la bombeta (tensió nominal).', 'Una bombeta d\'1,5 V a 9 V…'],
-    ex: ['La bombeta era d\'1,5 V i la pila de 9 V.', 'Amb sis vegades la seva tensió nominal, el filament s\'escalfa massa i es fon.', 'La pila marcava 9 V; la bombeta indicava 1,5 V a l\'inspector.', 'S\'ha posat una bombeta de la tensió adequada (9 V).'],
+    ex: ['La bombeta era d\'1,5 V i la pila de 9 V.', 'Amb sis vegades la seva tensió nominal, el filament s\'escalfa massa i es fon.', 'La pila marcava 9 V; la bombeta indicava 1,5 V a l\'inspector.', 'La bombeta i la pila han de tenir la mateixa tensió: s\'ha posat una bombeta de 9 V (també es podria haver fet servir una pila d\'1,5 V).'],
     fix: (c, k) => { k.props.Vn = 9; k.props.R = 45; k.state.burnt = false; } },
-  { id: 'f21', title: 'L\'escala no s\'apaga des del primer pis', sym: 'Llum des de tres punts: el commutador de creuament no fa res i el llum no s\'encén.',
+  { id: 'f21', title: 'L\'escala no s\'encén mai', sym: 'Llum des de tres punts: el commutador de creuament no fa res i el llum no s\'encén.',
     make: () => { const c = P('threepoint'); C(c, 'X').props.fault = 'stuckOpen'; return c; }, target: { id: 'X', type: 'fos' },
     hints: ['Prova cada element de control.', 'Mesura la tensió a les entrades i sortides del commutador de creuament.', 'Fes una prova de continuïtat entre els borns 1 i 3.'],
     ex: ['El commutador de creuament estava avariat (contactes oberts).', 'El corrent no podia passar dels primers commutadors als segons.', 'Hi havia tensió a l\'entrada del commutador de creuament però no a la sortida.', 'S\'ha substituït el commutador de creuament.'],

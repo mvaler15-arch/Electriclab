@@ -13,6 +13,7 @@ import { statusOf, issueText } from '../lab/messages.js';
 import { store } from '../state.js';
 import { addNotebookEntry } from '../views/notebook-store.js';
 import { panel, keyList } from '../views/common.js';
+import { reloadView } from '../app.js';
 
 export function taskLab({ title, circuit, reference, steps, extras = ['junction'], onCheck, check, side = [], tools = [], schemFirst = false, editable = true }) {
   const model = new CircuitModel(circuit);
@@ -43,6 +44,7 @@ export function taskLab({ title, circuit, reference, steps, extras = ['junction'
   const undo = h('button', { class: 'icon-btn', title: 'Desfés', 'aria-label': 'Desfés', onclick: () => model.undo() }, icon('undo'));
   const rot = h('button', { class: 'icon-btn', title: 'Gira el component seleccionat', 'aria-label': 'Gira', onclick: () => { const id = [...model.selected].find((x) => model.comp(x)); if (!id) return; model.checkpoint(); const c = model.comp(id); c.rot = ((c.rot || 0) + 90) % 360; model.changed(); } }, icon('rotate'));
   const checkB = h('button', { class: 'btn primary', onclick: () => { const r = check(model); fb.className = `task-fb ${r.ok ? 'ok' : 'ko'}`; fb.innerHTML = r.ok ? `<b>Correcte!</b> ${r.msg || 'El circuit funciona com es demanava.'}` : `<b>Encara no.</b> ${r.msg}`; onCheck?.(r, model); } }, icon('check'), 'Comprova');
+  const resetB = h('button', { class: 'btn', title: 'Torna a començar l\'activitat des del principi', onclick: () => { reloadView(); toast('Activitat reiniciada'); } }, icon('reset'), 'Reinicia l\'activitat');
   const saveB = h('button', { class: 'btn', onclick: () => {
     const sv = h('div', { style: { position: 'absolute', left: '-9999px', width: '800px', height: '600px' } }); document.body.append(sv);
     const v = new CircuitView(sv, model, { mode: 'schem', layers: { current: false } }); const svg = v.exportSVG(); v.destroy(); sv.remove();
@@ -72,7 +74,7 @@ export function taskLab({ title, circuit, reference, steps, extras = ['junction'
     h('div', { class: 'task-main' }, h('div', { class: 'sim' },
       h('div', { class: 'toolbar' }, modeSeg.el, h('span', { class: 'sep' }), undo, rot, del, h('span', { class: 'sep' }), pal, h('span', { style: { flex: 1 } }), ...tools),
       host, h('div', { class: 'results-bar' }, status, issues)),
-    h('div', { class: 'task-actions' }, checkB, saveB), fb));
+    h('div', { class: 'task-actions' }, checkB, resetB, saveB), fb));
   return { el, model, fb, destroy() { unsub(); view?.destroy(); refView?.destroy(); model.destroy(); refModel?.destroy(); } };
 }
 

@@ -60,3 +60,13 @@ test('Reptes: la regla «independent» i «protect» funcionen', async () => {
   f.components[1].props.In = 5;
   assert.equal(validate(f, { kind: 'protect', fuse: 'F1', source: 'B', outs: ['L1', 'L2'] }).ok, false);
 });
+
+test('Avaries de polaritat: abans de reparar no circula corrent pel component invertit', () => {
+  for (const id of ['f5', 'f17', 'f18']) {
+    const f = FAULTS.find((x) => x.id === id);
+    const c = f.make();
+    for (const k of c.components) { if (k.type === 'switch') k.state.closed = true; if (k.type === 'pushNO') k.state.pressed = true; }
+    const r = simulate(c, { damage: false });
+    assert.notEqual(r.status, 'closed', `${id} hauria de fallar abans de reparar`);
+  }
+});

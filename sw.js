@@ -3,7 +3,7 @@
  * peticions del mateix origen (amb la còpia desada si no hi ha connexió). Una versió nova (VERSION) esborra les cachés antigues.
  * La llista es regenera amb: node tools/build-sw.mjs
  */
-const VERSION = 'ce4fb95e04';
+const VERSION = '316af49087';
 const CACHE = `electrolab-${VERSION}`;
 const ASSETS = [
   "./",
