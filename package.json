@@ -1,0 +1,1 @@
+{"name":"electrolab","version":"1.0.0","type":"module","private":true,"scripts":{"test":"node --test tests/engine.test.mjs tests/content.test.mjs","start":"python3 -m http.server 8000"}}

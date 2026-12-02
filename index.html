@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ElectroLab — Laboratori interactiu d'electricitat</title>
+  <meta name="description" content="ElectroLab: connecta, experimenta i descobreix l'electricitat. Laboratori virtual de circuits elèctrics per a 2n d'ESO.">
+  <meta name="theme-color" content="#5b4bc4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/electro.css">
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem('electrolab:v1') || '{}').settings || {};
+      var dark = s.theme ? s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.level = s.level || 'eso';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="app">
+    <noscript><p style="padding:20px">ElectroLab necessita JavaScript per funcionar.</p></noscript>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
