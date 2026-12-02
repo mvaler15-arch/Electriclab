@@ -414,6 +414,14 @@ export class CircuitView {
         }
         return;
       }
+      if (wireEl && this.opts.editable && this.pending) {
+        const a = this.pending; this.pending = null; this.opts.onPending?.(null);
+        this.model.checkpoint();
+        const j = this.splitWire(wireEl.dataset.wire, [snap(p[0]), snap(p[1])], false);
+        if (j) this.model.addWire(a, { c: j, t: 'n' });
+        this.model.changed();
+        return;
+      }
       if (wireEl && this.opts.editable) {
         this.model.select(wireEl.dataset.wire, ev.shiftKey);
         drag = { kind: 'wiresel', id: wireEl.dataset.wire, start: p };
@@ -502,6 +510,15 @@ export class CircuitView {
         svg.querySelector('.temp').innerHTML = '';
         const near = this.nearestTerminal(p, d.from);
         if (near) { this.connect(d.from, near); return; }
+        // Deixar anar damunt d'un cable: es crea un punt d'unió al cable i s'hi connecta
+        const overWire = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.wire');
+        if (d.moved && overWire && svg.contains(overWire)) {
+          this.model.checkpoint();
+          const j = this.splitWire(overWire.dataset.wire, [snap(p[0]), snap(p[1])], false);
+          if (j) this.model.addWire(d.from, { c: j, t: 'n' });
+          this.model.changed();
+          return;
+        }
         if (d.moved && Math.hypot(p[0] - d.start[0], p[1] - d.start[1]) > 18) {
           // Deixar anar en un espai buit crea un punt d'unió
           this.model.checkpoint();
@@ -605,15 +622,17 @@ export class CircuitView {
     this.opts.onWire?.(w);
   }
 
-  splitWire(id, at) {
+  /** Divideix un cable amb un punt d'unió. Retorna l'identificador del punt d'unió. */
+  splitWire(id, at, commit = true) {
     const w = this.model.circuit.wires.find((x) => x.id === id);
-    if (!w) return;
-    this.model.checkpoint();
+    if (!w) return null;
+    if (commit) this.model.checkpoint();
     const j = this.model.addComponent('junction', at[0], at[1]);
     const b = w.b;
     w.b = { c: j.id, t: 'n' }; w.mid = undefined;
     this.model.addWire({ c: j.id, t: 'n' }, b);
-    this.model.changed();
+    if (commit) this.model.changed();
+    return j.id;
   }
 
   /** SVG autònom (per exportar o imprimir). */
@@ -638,7 +657,7 @@ export class CircuitView {
   }
 }
 
-const EXPORT_CSS = `.symg line,.symg polyline,.symg path,.symg rect,.symg circle{stroke:#111;fill:none;stroke-linecap:round}.symg .fillc{fill:#111;stroke:none}.symg .lit{fill:#fff3b0}.sl{fill:#111;stroke:none!important;font:600 13px system-ui,sans-serif}.w-line{stroke:#111;stroke-width:2;fill:none}.jdot{fill:#111}.cv-name{font:600 12px system-ui,sans-serif;fill:#333}.cv-sub{fill:#666;font-weight:500}.w-ins{fill:none;stroke-width:5;stroke-linecap:round}.w-shadow,.w-shine{display:none}.rl{font:700 9px system-ui,sans-serif;fill:#333}.lcd{font:700 11px monospace;fill:#7dffa8}.lcd-dark{fill:#1f2a12}.cv-val,.cv-meter{font:600 11px monospace;fill:#333}`;
+const EXPORT_CSS = `.symg line,.symg polyline,.symg path,.symg rect,.symg circle{stroke:#111;fill:none;stroke-linecap:round}.symg .fillc{fill:#111;stroke:none}.symg .lit{fill:#fff3b0}.sl{fill:#111;stroke:none!important;font:600 13px system-ui,sans-serif}.w-line{stroke:#111;stroke-width:2;fill:none}.jdot{fill:#111}.cv-name{font:600 12px system-ui,sans-serif;fill:#333}.cv-sub{fill:#666;font-weight:500}.w-ins{fill:none;stroke-width:5;stroke-linecap:round}.w-shadow,.w-shine{display:none}.rl{font:700 9px system-ui,sans-serif;fill:#333}.lcd{font:700 11px monospace;fill:#7dffa8}.lcd-dark{fill:#1f2a12}.cv-val,.cv-meter{font:600 11px monospace;fill:#333}.pol-t{font:800 13px system-ui,sans-serif;fill:#fff}`;
 
 function defaultWireColor(circuit, w, i) {
   const src = (e) => { const c = compById(circuit, e.c); return c && ['battery', 'supply', 'solar', 'lemon'].includes(c.type) ? e.t : null; };
@@ -675,7 +694,7 @@ function stateText(c, r) {
     case 'switch': return c.state.closed ? ', tancat' : ', obert';
     case 'pushNO': case 'pushNC': return c.state.pressed ? ', premut' : ', sense prémer';
     case 'changeover': case 'crossover': return `, posició ${c.state.pos + 1}`;
-    case 'lamp': return r?.on ? ', encesa' : ', apagada';
+    case 'lamp': return c.state.unscrewed ? ', desenroscada' : r?.on ? ', encesa' : ', apagada';
     case 'led': return r?.on ? ', encès' : ', apagat';
     case 'motor': return r?.on ? (r.dir > 0 ? ', gira en sentit horari' : ', gira en sentit antihorari') : ', aturat';
     case 'buzzer': return r?.on ? ', sona' : ', en silenci';

@@ -74,7 +74,8 @@ export class CircuitModel {
       case 'changeover': case 'crossover': c.state.pos = value ?? (c.state.pos ? 0 : 1); break;
       case 'fuse': if (c.state.blown) { c.state.blown = false; c.state.heat = 0; } break;
       case 'breaker': c.state.on = value ?? !c.state.on; c.state.heat = 0; if (c.state.on) c.state.trip = null; break;
-      case 'lamp': case 'led': if (c.state.burnt) c.state.burnt = false; break;
+      case 'lamp': if (c.state.burnt) c.state.burnt = false; else c.state.unscrewed = value ?? !c.state.unscrewed; break;
+      case 'led': if (c.state.burnt) c.state.burnt = false; break;
       case 'battery': if (value === 'flip') { /* la interfície gira el component */ } break;
       default: return;
     }

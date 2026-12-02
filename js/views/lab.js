@@ -302,6 +302,7 @@ export function labView(main, rest, query) {
       h('li', {}, 'Arrossega components des de l\'esquerra.'),
       h('li', {}, 'Uneix els borns (els cercles) arrossegant d\'un a l\'altre.'),
       h('li', {}, 'Toca un interruptor per accionar-lo; mantén premut un polsador.'),
+      h('li', {}, 'Toca una bombeta per desenroscar-la o tornar-la a enroscar.'),
       h('li', {}, 'Doble clic en un cable: hi afegeix un punt d\'unió per fer una branca.'),
       h('li', {}, 'Mou una selecció amb Alt + fletxes; R gira; Supr esborra.'),
       h('li', {}, 'Majúscules + arrossegar: selecciona diversos components.')));
@@ -323,6 +324,7 @@ export function labView(main, rest, query) {
     }
     if (c.type === 'fuse' && c.state.blown) actions.append(h('button', { class: 'btn small primary', onclick: () => model.operate(c.id) }, 'Substitueix el fusible'));
     if (c.type === 'breaker') actions.append(h('button', { class: 'btn small', onclick: () => model.operate(c.id) }, c.state.on ? 'Desconnecta' : 'Rearma'));
+    if (c.type === 'lamp' && !c.state.burnt) actions.append(h('button', { class: 'btn small', onclick: () => model.operate(c.id) }, c.state.unscrewed ? 'Enrosca la bombeta' : 'Desenrosca la bombeta'));
     if ((c.type === 'lamp' || c.type === 'led') && c.state.burnt) actions.append(h('button', { class: 'btn small primary', onclick: () => model.operate(c.id) }, 'Canvia per un de nou'));
     if (MODELS[c.type].polarized) actions.append(h('button', { class: 'btn small', onclick: () => { model.checkpoint(); c.rot = ((c.rot || 0) + 180) % 360; model.changed(); } }, 'Inverteix la polaritat'));
     actions.append(h('button', { class: 'btn small', onclick: rotateSel }, icon('rotate'), 'Gira'));

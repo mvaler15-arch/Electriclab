@@ -604,3 +604,5 @@ button[aria-pressed="true"].btn { }
 }
 .act-actions { flex-wrap: wrap; } .big-action { min-width: 0; } .big-action .seg { max-width: 100%; }
 .block-head h1 .num { white-space: nowrap; }
+.temp, .temp * { pointer-events: none; }
+.pol-t { font: 800 13px var(--font); fill: #fff; pointer-events: none; }

@@ -279,3 +279,13 @@ test('Pila esgotada: la bombeta pràcticament no s\'encén', () => {
   const r = solve(c);
   assert.ok(r.comp.L.brightness < 0.03);
 });
+
+test('Bombeta desenroscada: obre el circuit', () => {
+  const c = circuitFrom({ B: ['battery'], L1: ['lamp'], L2: ['lamp'] }, [['B.pos', 'L1.a'], ['L1.b', 'L2.a'], ['L2.b', 'B.neg']]);
+  assert.equal(solve(c).comp.L2.on, true);
+  getComp(c, 'L1').state.unscrewed = true;
+  const r = solve(c);
+  assert.equal(r.comp.L1.on, false);
+  assert.equal(r.comp.L2.on, false);
+  assert.equal(r.status, 'open');
+});

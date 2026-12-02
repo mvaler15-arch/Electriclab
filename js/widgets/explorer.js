@@ -21,7 +21,7 @@ const CAPTIONS = {
   crossover: (c) => (c.state.pos ? 'Posició creuada: connecta 1 amb 4 i 2 amb 3.' : 'Posició directa: connecta 1 amb 3 i 2 amb 4.'),
   fuse: (c, r) => (c.state.blown ? 'El filament s\'ha fos: el circuit queda obert fins que se substitueix el fusible.' : `Passen ${fmtU(Math.abs(r?.I || 0), 'A')}; el fusible aguanta fins a ${String(c.props.In).replace('.', ',')} A.`),
   breaker: (c) => (c.state.on ? 'Connectat: el corrent passa pel bimetall, la bobina i els contactes.' : c.state.trip === 'magnetic' ? 'Ha saltat per curtcircuit (bobina, disparament instantani). Elimina la causa i rearma\'l.' : c.state.trip === 'thermal' ? 'Ha saltat per sobrecàrrega (el bimetall s\'ha corbat). Elimina la causa i rearma\'l.' : 'Desconnectat manualment.'),
-  lamp: (c, r) => (c.state.burnt ? 'Filament trencat: la bombeta està fosa.' : r?.on ? 'El corrent escalfa el filament fins que fa llum (i molta calor).' : 'Sense corrent, el filament és fred i fosc.'),
+  lamp: (c, r) => (c.state.unscrewed ? 'Bombeta desenroscada: ja no toca els contactes del portalàmpades i el circuit queda obert.' : c.state.burnt ? 'Filament trencat: la bombeta està fosa.' : r?.on ? 'El corrent escalfa el filament fins que fa llum (i molta calor).' : 'Sense corrent, el filament és fred i fosc.'),
   led: (c, r) => (c.state.burnt ? 'LED cremat per excés d\'intensitat.' : r?.on ? 'El corrent travessa la unió semiconductora i s\'emet llum.' : r?.reverse ? 'Polaritat inversa: el LED no deixa passar el corrent.' : 'Sense prou tensió, el LED no condueix.'),
   battery: (c, r) => (Math.abs(r?.I || 0) > 1e-4 ? 'Les reaccions químiques impulsen els electrons pel circuit exterior del pol − al pol +.' : 'Circuit obert: la pila té tensió però no circula corrent.'),
   motor: (c, r) => (r?.on ? 'El corrent a la bobina crea un camp magnètic que fa girar el rotor entre els imants.' : 'Sense corrent, el rotor no gira.'),
@@ -83,7 +83,7 @@ export function explorer({ type, circuit, compId = 'K', circuitMode = 'schem', t
   if (P.interactive === 'momentary') {
     action = holdButton(`Mantén premut el polsador ${type === 'pushNO' ? 'NO' : 'NT'}`, () => model.press(compId, true), () => model.press(compId, false));
   } else if (P.interactive) {
-    action = { el: h('button', { class: 'press-btn', onclick: () => model.operate(compId) }, P.interactive === 'replace' ? 'Substitueix el fusible' : P.interactive === 'reset' ? 'Acciona la palanca' : `Acciona el ${P.name.toLowerCase().replace('(pia)', 'PIA')}`) };
+    action = { el: h('button', { class: 'press-btn', onclick: () => model.operate(compId) }, P.interactive === 'replace' ? 'Substitueix el fusible' : P.interactive === 'screw' ? 'Desenrosca / enrosca la bombeta' : P.interactive === 'reset' ? 'Acciona la palanca' : `Acciona el ${P.name.toLowerCase().replace('(pia)', 'PIA')}`) };
   }
   const eSeg = seg({ options: [{ value: false, label: 'Sentit convencional' }, { value: true, label: 'Electrons' }], value: false, label: 'Sentit', onchange: (v) => { showE = v; cv.setLayers({ current: !v, electrons: v }); paint(); } });
   const bar = h('div', { class: 'big-action' }, action?.el, h('span', { class: 'chip' }, 'També pots tocar qualsevol de les quatre vistes'), h('span', { style: { flex: 1 } }), eSeg.el);

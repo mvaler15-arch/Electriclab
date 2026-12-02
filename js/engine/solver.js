@@ -288,7 +288,7 @@ function buildResult(circuit, net, sol, mode, issues) {
         if (c.type === 'lamp') {
           const Pn = nominalPower(c);
           r.Pn = Pn;
-          r.brightness = c.state.burnt || c.props.fault === 'open' ? 0 : Math.max(0, Math.min(1.6, r.P / Pn));
+          r.brightness = c.state.burnt || c.state.unscrewed || c.props.fault === 'open' ? 0 : Math.max(0, Math.min(1.6, r.P / Pn));
           r.on = r.brightness > 0.03;
           if (r.P > 2.6 * Pn) res.events.push({ type: 'burn', id: c.id });
           else if (r.P > 1.5 * Pn) issues.push({ type: 'overvoltage', ids: [c.id] });

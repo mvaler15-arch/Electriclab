@@ -53,6 +53,8 @@ export const screw = (x, y, r = 6.5) => `<g class="screw"><circle cx="${x}" cy="
 
 const base = (x1 = -50, x2 = 50, y1 = -14, y2 = 14) => `<g filter="url(#f-shadow)"><rect x="${x1}" y="${y1 + 3}" width="${x2 - x1}" height="${y2 - y1}" rx="6" fill="url(#g-base-side)"/><rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="6" fill="url(#g-base)" stroke="#b9ae96" stroke-width=".8"/></g>`;
 
+/** Signes de polaritat ben visibles al costat dels borns (− a l'esquerra, + a la dreta). */
+const polBadges = () => `<g class="pol"><circle cx="-40" cy="19" r="8.5" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><text x="-40" y="23.5" text-anchor="middle" class="pol-t">−</text><circle cx="40" cy="19" r="8.5" fill="#d62828" stroke="#fff" stroke-width="1.5"/><text x="40" y="23.5" text-anchor="middle" class="pol-t">+</text></g>`;
 const lead = (pts, w = 1.8, col = '#9aa2ad') => `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const strip = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="url(#g-brass)" stroke-width="4.5" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#8f6716" stroke-width=".7" stroke-linecap="round" opacity=".6"/>`;
 const tlabel = (x, y, t, cls = 'rl', extra = '') => `<text x="${x}" y="${y}" class="${cls}" text-anchor="middle" ${extra}>${t}</text>`;
@@ -105,7 +107,7 @@ export const PARTS = {
         ${tlabel(0, -2.5, `${fmt(c.props.V, 1)} V`, 'rl rl-dark')}
         <text x="27" y="10" class="rl" fill="#ff7a7a">+</text><text x="-29" y="10" class="rl" fill="#c9d2f0">−</text>
         ${dep ? '<rect x="-30" y="2" width="14" height="8" rx="1.5" fill="#fff" opacity=".9"/><rect x="-29" y="3.5" width="3" height="5" fill="#d62828"/>' : ''}
-        ${screw(-40, 0, 5)}${screw(40, 0, 5)}`;
+        ${screw(-40, 0, 5)}${screw(40, 0, 5)}${polBadges()}`;
     },
   },
   supply: {
@@ -142,7 +144,7 @@ export const PARTS = {
       for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) cells += `<rect x="${-40 + i * 20 + 1}" y="${-58 + j * 20 + 1}" width="18" height="18" fill="url(#g-solar)" stroke="#8fa6d8" stroke-width=".5"/><line x1="${-40 + i * 20 + 10}" y1="${-58 + j * 20 + 2}" x2="${-40 + i * 20 + 10}" y2="${-58 + j * 20 + 18}" stroke="#9fb3e0" stroke-width=".4"/>`;
       return `${base(-50, 50, -12, 12)}<g filter="url(#f-shadow)"><rect x="-42" y="-60" width="84" height="44" fill="#c9ced6" rx="2"/>${cells}</g>
         <rect x="-42" y="-60" width="84" height="44" fill="#fff" opacity="${0.25 * L0}"/>
-        ${lead('-30,-16 -30,-6 -40,-2')}${lead('30,-16 30,-6 40,-2')}${screw(-40, 0)}${screw(40, 0)}`;
+        ${lead('-30,-16 -30,-6 -40,-2')}${lead('30,-16 30,-6 40,-2')}${screw(-40, 0)}${screw(40, 0)}${polBadges()}`;
     },
   },
   lemon: {
@@ -158,7 +160,7 @@ export const PARTS = {
         <rect x="10" y="-46" width="7" height="22" fill="url(#g-copper)" rx="1"/><rect x="-17" y="-48" width="5" height="26" fill="url(#g-steel-h)" rx="1"/><circle cx="-14.5" cy="-48" r="4" fill="#b4bac3"/>
         ${lead('13,-46 13,-52 30,-52 40,0', 2, '#c62828')}${lead('-14.5,-50 -14.5,-55 -34,-55 -40,0', 2, '#333')}
         <text x="22" y="-36" class="rl" fill="#8a4b12">Cu</text><text x="-27" y="-36" class="rl" fill="#555">Zn</text>
-        ${screw(-40, 0, 5)}${screw(40, 0, 5)}`;
+        ${screw(-40, 0, 5)}${screw(40, 0, 5)}${polBadges()}`;
     },
   },
   resistor: {
@@ -177,10 +179,11 @@ export const PARTS = {
     },
   },
   lamp: {
-    name: 'Bombeta', family: 'receptor', terminals: T2,
+    name: 'Bombeta', family: 'receptor', terminals: T2, interactive: 'screw',
     hit: [-50, -64, 100, 80],
     symbol(c, r) {
       const b = r?.brightness || 0;
+      if (c.state.unscrewed) return `${leads2(14)}<g opacity=".55" transform="translate(0 -9)"><circle cx="0" cy="0" r="14" stroke-width="2" stroke-dasharray="4 3" class="nofill"/>${L(-9.9, -9.9, 9.9, 9.9)}${L(-9.9, 9.9, 9.9, -9.9)}</g><path d="M0 12 v-4 M-3 10 l3 -3 l3 3" stroke-width="1.4" class="nofill"/>`;
       return `${leads2(14)}${b > 0.03 ? `<circle cx="0" cy="0" r="${16 + 10 * Math.min(1, b)}" fill="url(#g-glow)" stroke="none" opacity="${Math.min(1, 0.25 + b)}"/>` : ''}<circle cx="0" cy="0" r="14" stroke-width="2" class="${b > 0.03 ? 'lit' : 'nofill'}"/>${L(-9.9, -9.9, 9.9, 9.9)}${L(-9.9, 9.9, 9.9, -9.9)}`
         + (c.state.burnt || c.props.fault === 'open' ? '<path d="M-6 -20 l4 5 -3 2 5 6" stroke="var(--danger)" stroke-width="1.8" fill="none"/>' : '');
     },
@@ -194,11 +197,15 @@ export const PARTS = {
       return `${base(-50, 50, -14, 14)}${lead('-40,0 -20,0 -14,-6', 2.2)}${lead('40,0 20,0 14,-6', 2.2)}
         <g filter="url(#f-shadow)"><rect x="-18" y="-12" width="36" height="14" rx="3" fill="url(#g-black)"/><rect x="-11" y="-20" width="22" height="10" fill="url(#g-steel-h)"/>
         ${[0, 1, 2].map((i) => `<line x1="-11" y1="${-18 + i * 3}" x2="11" y2="${-17 + i * 3}" stroke="#7f8793" stroke-width=".8"/>`).join('')}</g>
+        <g ${c.state.unscrewed ? 'transform="translate(0 -16) rotate(-12 0 -20)"' : ''}>
         ${b > 0.03 ? `<circle cx="0" cy="-36" r="${26 + 26 * Math.min(1, b)}" fill="url(#g-glow)" opacity="${Math.min(1, 0.3 + b * 0.8)}"/>` : ''}
         <path d="M-7 -20 L-7 -24 Q-17 -31 -17 -40 A17 17 0 1 1 17 -40 Q17 -31 7 -24 L7 -20 Z" fill="${b > 0.03 ? `rgba(255,236,150,${0.35 + 0.5 * Math.min(1, b)})` : 'url(#g-glass)'}" stroke="${burnt ? '#6b6b6b' : '#9fb2c8'}" stroke-width="1"/>
         ${burnt ? '<ellipse cx="0" cy="-44" rx="9" ry="6" fill="#3a3a3a" opacity=".35"/>' : ''}
         <line x1="-3" y1="-21" x2="-5" y2="-30" stroke="#888" stroke-width=".8"/><line x1="3" y1="-21" x2="5" y2="-30" stroke="#888" stroke-width=".8"/>${fil}
         <path d="M-10 -49 A12 12 0 0 1 -2 -55" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
+        ${c.state.unscrewed ? `<g transform="translate(0 -11)"><rect x="-8" y="-4" width="16" height="8" fill="url(#g-steel-h)"/>${[0, 1].map((i) => `<line x1="-8" y1="${-2 + i * 3}" x2="8" y2="${-1 + i * 3}" stroke="#7f8793" stroke-width=".8"/>`).join('')}</g>` : ''}
+        </g>
+        ${c.state.unscrewed ? '<path d="M22 -56 a10 10 0 1 1 -4 -8" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#m-arrow)"/>' : ''}
         ${screw(-40, 0)}${screw(40, 0)}`;
     },
   },

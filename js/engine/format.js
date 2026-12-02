@@ -13,7 +13,7 @@ export function fmtU(v, unit, dec = 2) {
   if (v == null || Number.isNaN(v)) return '—';
   if (!Number.isFinite(v)) return `∞ ${unit}`;
   const a = Math.abs(v);
-  if (a === 0) return `0 ${unit}`;
+  if (a < 5e-5) return `0 ${unit}`;
   if (a < 0.995 && a >= 0.000995 && unit !== 'Ω' && unit !== '€') return `${fmt(v * 1000, a * 1000 < 10 ? 2 : 1)} m${unit}`;
   if (a < 0.000995 && unit !== 'Ω') return `${fmt(v * 1e6, 0)} µ${unit}`;
   if (a >= 1000 && (unit === 'Ω' || unit === 'W' || unit === 'Wh')) return `${fmt(v / 1000, 2)} k${unit}`;

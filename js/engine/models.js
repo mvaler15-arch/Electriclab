@@ -72,9 +72,9 @@ export const MODELS = {
   },
   lamp: {
     family: 'receptor', terminals: two,
-    defaults: { R: 15, Vn: 4.5 },
+    defaults: { R: 15, Vn: 4.5 }, state: { unscrewed: false },
     elements(c) {
-      if (c.props.fault === 'open' || c.state.burnt) return [];
+      if (c.props.fault === 'open' || c.state.burnt || c.state.unscrewed) return [];
       return [{ kind: 'R', a: 'a', b: 'b', R: Math.max(c.props.R, 0.1) }];
     },
   },
