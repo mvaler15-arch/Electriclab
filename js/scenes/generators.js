@@ -110,7 +110,7 @@ function dinamo(host) {
     stage.innerHTML = `<svg viewBox="0 0 400 300">
       <g transform="translate(150 150)"><circle r="80" fill="url(#g-steel)" stroke="#6f7782"/><circle r="66" fill="#e9ecef"/>
         <path d="M-66 -30 A72 72 0 0 1 -66 30 L-44 20 A48 48 0 0 0 -44 -20Z" fill="#d6336c"/><path d="M66 -30 A72 72 0 0 0 66 30 L44 20 A48 48 0 0 1 44 -20Z" fill="#1f6feb"/>
-        <g transform="rotate(${angle})"><rect x="-38" y="-12" width="76" height="24" rx="5" fill="#9aa2ad"/>${Array.from({ length: 6 }, (_, i) => `<line x1="${-32 + i * 13}" y1="-14" x2="${-32 + i * 13}" y2="14" stroke="url(#g-copper)" stroke-width="5"/>`).join('')}
+        <g transform="rotate(${angle})"><rect x="-38" y="-12" width="76" height="24" rx="5" fill="#9aa2ad"/>${Array.from({ length: 6 }, (_, i) => `<line x1="${-32 + i * 13}" y1="-14" x2="${-32 + i * 13}" y2="14" stroke="#d4874f" stroke-width="5"/>`).join('')}
           <line x1="0" y1="0" x2="0" y2="-100" stroke="#495057" stroke-width="8" stroke-linecap="round"/><circle cy="-104" r="12" fill="#fab005" stroke="#a37b00"/></g>
         <circle r="8" fill="#495057"/></g>
       <text x="150" y="285" text-anchor="middle" class="xsvg-text">Arrossega la maneta en cercle o fes servir el control</text>
@@ -142,7 +142,7 @@ function alternador(host) {
       <rect x="20" y="70" width="40" height="180" fill="#d6336c"/><text x="40" y="165" text-anchor="middle" font-weight="800" fill="#fff">N</text>
       <rect x="140" y="70" width="40" height="180" fill="#1f6feb"/><text x="160" y="165" text-anchor="middle" font-weight="800" fill="#fff">S</text>
       ${[0, 1, 2, 3, 4].map((i) => `<line x1="60" y1="${90 + i * 35}" x2="140" y2="${90 + i * 35}" stroke="var(--line-2)" stroke-dasharray="4 4"/>`).join('')}
-      <g transform="translate(100 160)"><rect x="${-34 * Math.abs(Math.cos(ang))}" y="-60" width="${68 * Math.abs(Math.cos(ang)) + 2}" height="120" fill="none" stroke="url(#g-copper)" stroke-width="6"/></g>
+      <g transform="translate(100 160)"><rect x="${-34 * Math.abs(Math.cos(ang))}" y="-60" width="${68 * Math.abs(Math.cos(ang)) + 2}" height="120" fill="none" stroke="#d4874f" stroke-width="6"/></g>
       <line x1="200" y1="160" x2="510" y2="160" stroke="var(--line-2)"/><line x1="200" y1="50" x2="200" y2="270" stroke="var(--line-2)"/>
       <polyline points="${pts}" fill="none" stroke="var(--c-voltage)" stroke-width="2.6"/>
       <text x="206" y="58" class="xsvg-text">tensió (V)</text><text x="470" y="178" class="xsvg-text">temps</text>

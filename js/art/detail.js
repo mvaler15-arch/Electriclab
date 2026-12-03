@@ -76,13 +76,15 @@ export const DETAIL = {
     const ang = c.state.closed ? 24 : -24; // la palanca es queda en la posició
     const I = r?.I || 0;
     const bladeEnd = on ? [214, 166] : [210, 140];
+    // La molla de la palanca empeny la làmina: a ON la baixa fins al contacte fix; a OFF l'aixeca.
+    const reach = c.state.closed ? 72 : 56;
     return `${housing(70, 74, 180, 146)}
       <rect x="132" y="62" width="56" height="16" rx="3" fill="url(#g-steel)" stroke="#6f7782"/><rect x="146" y="52" width="28" height="12" fill="url(#g-steel-h)"/>
       <g transform="rotate(${ang} 160 92)"><rect x="154" y="14" width="12" height="80" rx="6" fill="url(#g-steel-h)" stroke="#6f7782"/><circle cx="160" cy="92" r="9" fill="#9aa2ad" stroke="#5f6773"/>
-        ${spring(160, 98, 132, 12, 4)}<circle cx="160" cy="136" r="5" fill="#5f6773"/></g>
+        ${spring(160, 98, 92 + reach - 6, 12, 4)}<circle cx="160" cy="${92 + reach}" r="5" fill="#5f6773"/></g>
       <rect x="92" y="170" width="44" height="9" fill="url(#g-copper)"/><rect x="184" y="170" width="44" height="9" fill="url(#g-copper)"/>
       <rect x="208" y="162" width="12" height="8" rx="2" fill="#b0b8c2"/>
-      <path d="M110 166 L${bladeEnd[0]} ${bladeEnd[1]}" stroke="url(#g-copper)" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="166" r="6" fill="#8a4b12"/>
+      <path d="M110 166 L${bladeEnd[0]} ${bladeEnd[1]}" stroke="#d4874f" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="166" r="6" fill="#8a4b12"/>
       ${terminalOut(92, 174.5, -1)}${terminalOut(228, 174.5, 1)}
       ${on ? flow(`M40 174.5 L110 174.5 L110 166 L214 166 L214 174.5 L280 174.5`, I, o) : ''}
       ${spark(214, 164, on && Math.abs(I) > 1e-4)}
@@ -103,7 +105,7 @@ export const DETAIL = {
       <rect x="92" y="146" width="40" height="9" fill="url(#g-copper)"/>
       <rect x="190" y="112" width="38" height="9" fill="url(#g-copper)"/><rect x="190" y="182" width="38" height="9" fill="url(#g-copper)"/>
       <rect x="206" y="121" width="12" height="6" rx="2" fill="#b0b8c2"/><rect x="206" y="176" width="12" height="6" rx="2" fill="#b0b8c2"/>
-      <path d="M112 150 L${tip[0]} ${tip[1]}" stroke="url(#g-copper)" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="150" r="7" fill="#8a4b12"/>
+      <path d="M112 150 L${tip[0]} ${tip[1]}" stroke="#d4874f" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="150" r="7" fill="#8a4b12"/>
       ${terminalOut(92, 150.5, -1)}${terminalOut(228, 116.5, 1)}${terminalOut(228, 186.5, 1)}
       ${flow(pos ? `M40 150.5 L112 150 L214 178 L214 186.5 L280 186.5` : `M40 150.5 L112 150 L214 122 L214 116.5 L280 116.5`, I, o)}
       ${spark(tip[0], tip[1], Math.abs(I) > 1e-4)}
@@ -118,13 +120,13 @@ export const DETAIL = {
     const rot = pos ? 90 : 0;
     // Tambor giratori amb dos conductors: paral·lels (1-3, 2-4) o creuats (1-4, 2-3)
     const conductors = pos
-      ? '<path d="M-40 -32 L40 32" stroke="url(#g-copper)" stroke-width="9" stroke-linecap="round"/><path d="M-40 32 L40 -32" stroke="#e8590c" stroke-width="9" stroke-linecap="round"/>'
-      : '<path d="M-40 -32 L40 -32" stroke="url(#g-copper)" stroke-width="9" stroke-linecap="round"/><path d="M-40 32 L40 32" stroke="#e8590c" stroke-width="9" stroke-linecap="round"/>';
+      ? '<path d="M-40 -32 L40 32" stroke="#d4874f" stroke-width="9" stroke-linecap="round"/><path d="M-40 32 L40 -32" stroke="#e8590c" stroke-width="9" stroke-linecap="round"/>'
+      : '<path d="M-40 -32 L40 -32" stroke="#d4874f" stroke-width="9" stroke-linecap="round"/><path d="M-40 32 L40 32" stroke="#e8590c" stroke-width="9" stroke-linecap="round"/>';
     return `${housing(60, 40, 200, 180)}
       <circle cx="160" cy="130" r="64" fill="#e9ecf2" stroke="#8d96a3" stroke-width="2"/><circle cx="160" cy="130" r="58" fill="none" stroke="#c4cad3" stroke-dasharray="4 4"/>
       <g transform="translate(160 130)">${conductors}</g>
       <circle cx="160" cy="130" r="9" fill="#5b4bc4"/><path d="M160 130 L160 ${pos ? 112 : 112}" stroke="#fff" stroke-width="3" transform="rotate(${rot} 160 130)"/>
-      ${['M120 98 L82 98', 'M120 162 L82 162', 'M200 98 L238 98', 'M200 162 L238 162'].map((d) => `<path d="${d}" stroke="url(#g-copper)" stroke-width="8"/>`).join('')}
+      ${['M120 98 L82 98', 'M120 162 L82 162', 'M200 98 L238 98', 'M200 162 L238 162'].map((d) => `<path d="${d}" stroke="#d4874f" stroke-width="8"/>`).join('')}
       ${screw(52, 98, 8)}${screw(52, 162, 8)}${screw(268, 98, 8)}${screw(268, 162, 8)}
       ${pos ? flow('M44 98 L120 98 L200 162 L276 162', I1, o) + flow('M44 162 L120 162 L200 98 L276 98', I2, o)
     : flow('M44 98 L276 98', I1, o) + flow('M44 162 L276 162', I2, o)}
@@ -159,16 +161,16 @@ export const DETAIL = {
     const magnetic = over >= 5 || c.state.trip === 'magnetic';
     return `<rect x="70" y="20" width="180" height="210" rx="8" fill="#f3f5f8" stroke="#8d96a3" stroke-width="1.5"/>
       <rect x="140" y="${on ? 24 : 50}" width="40" height="34" rx="4" fill="#2b2f36"/><text x="160" y="${on ? 46 : 72}" text-anchor="middle" class="xsvg-num" style="fill:#fff">${on ? 'ON' : 'OFF'}</text>
-      <path d="M95 82 L95 150" stroke="url(#g-copper)" stroke-width="6"/>
+      <path d="M95 82 L95 150" stroke="#d4874f" stroke-width="6"/>
       <path d="M95 150 Q${118 + bend} 165 ${118 + bend} 192" stroke="#c0392b" stroke-width="6" fill="none"/><path d="M101 150 Q${124 + bend} 165 ${124 + bend} 192" stroke="#7f8c8d" stroke-width="5" fill="none"/>
       ${heat > 0.05 ? `<ellipse cx="${118 + bend}" cy="172" rx="22" ry="26" fill="url(#g-heat)" opacity="${heat}"/>` : ''}
       <rect x="186" y="128" width="40" height="64" rx="4" fill="none" stroke="#8a4b12" stroke-width="2"/>
-      ${Array.from({ length: 7 }, (_, i) => `<ellipse cx="206" cy="${134 + i * 8}" rx="20" ry="4" fill="none" stroke="url(#g-copper)" stroke-width="3"/>`).join('')}
+      ${Array.from({ length: 7 }, (_, i) => `<ellipse cx="206" cy="${134 + i * 8}" rx="20" ry="4" fill="none" stroke="#d4874f" stroke-width="3"/>`).join('')}
       <rect x="200" y="${magnetic && !on ? 102 : 116}" width="12" height="70" fill="#7c8491"/>
-      <path d="M140 95 L${on ? 196 : 186} ${on ? 95 : 74}" stroke="url(#g-copper)" stroke-width="6" stroke-linecap="round"/><rect x="194" y="92" width="22" height="7" fill="url(#g-copper)"/>
-      <path d="M95 82 L140 95" stroke="url(#g-copper)" stroke-width="5"/>
+      <path d="M140 95 L${on ? 196 : 186} ${on ? 95 : 74}" stroke="#d4874f" stroke-width="6" stroke-linecap="round"/><rect x="194" y="92" width="22" height="7" fill="url(#g-copper)"/>
+      <path d="M95 82 L140 95" stroke="#d4874f" stroke-width="5"/>
       ${terminalOut(70, 214, -1)}${terminalOut(250, 214, 1)}
-      <path d="M70 214 L95 214 L95 192" stroke="url(#g-copper)" stroke-width="5" fill="none"/><path d="M216 99 L236 99 L236 214 L250 214" stroke="url(#g-copper)" stroke-width="5" fill="none"/>
+      <path d="M70 214 L95 214 L95 192" stroke="#d4874f" stroke-width="5" fill="none"/><path d="M216 99 L236 99 L236 214 L250 214" stroke="#d4874f" stroke-width="5" fill="none"/>
       ${on ? flow(`M40 214 L95 214 L95 82 L140 95 L196 95 L236 99 L236 214 L280 214`, I, o) : ''}
       ${o.labels !== false ? `${lbl(118 + bend, 180, 'Bimetall (tèrmic)', 40, 120, 'end')}${lbl(206, 160, 'Bobina (magnètic)', 286, 150)}${lbl(170, 88, 'Contactes', 260, 60)}${lbl(160, 40, 'Palanca de rearmament', 260, 24)}` : ''}
       ${num(12, 214, 1)}${num(308, 214, 2)}`;
@@ -216,7 +218,7 @@ export const DETAIL = {
       <rect x="96" y="96" width="128" height="48" rx="3" fill="#1f1f1f"/>
       ${Array.from({ length: 14 }, (_, i) => `<circle cx="${104 + (i % 7) * 18}" cy="${108 + Math.floor(i / 7) * 22}" r="4" fill="#b7bcc4"/>`).join('')}
       <rect x="100" y="117" width="120" height="6" fill="#e8e3d0"/>
-      <rect x="250" y="106" width="16" height="28" rx="3" fill="url(#g-brass)"/><path d="M80 120 L54 120" stroke="url(#g-steel-h)" stroke-width="10"/>
+      <rect x="250" y="106" width="16" height="28" rx="3" fill="url(#g-brass)"/><path d="M80 120 L54 120" stroke="#a7aeb8" stroke-width="10"/>
       ${flow('M40 120 L80 120 L250 120 L280 120', I, o)}
       <text x="276" y="100" class="xsvg-num" style="fill:var(--c-voltage)">+</text><text x="40" y="100" class="xsvg-num">−</text>
       ${o.labels !== false ? `${lbl(140, 108, 'Zinc (pol −): perd electrons', 150, 40, 'middle')}${lbl(150, 120, 'Separador amb electròlit', 150, 200, 'middle')}${lbl(200, 130, 'Diòxid de manganès (pol +)', 250, 222, 'middle')}` : ''}
@@ -230,7 +232,7 @@ export const DETAIL = {
       <path d="M86 70 A84 84 0 0 0 86 166 L106 150 A60 60 0 0 1 106 86 Z" fill="#d6336c"/><text x="98" y="122" class="xsvg-num" style="fill:#fff">N</text>
       <path d="M234 70 A84 84 0 0 1 234 166 L214 150 A60 60 0 0 0 214 86 Z" fill="#1f6feb"/><text x="216" y="122" class="xsvg-num" style="fill:#fff">S</text>
       <g class="rotor" data-spin="${spin}" data-speed="${r?.speed || 0}" style="transform-origin:160px 118px">
-        <rect x="118" y="108" width="84" height="20" rx="4" fill="#9aa2ad"/>${Array.from({ length: 6 }, (_, i) => `<line x1="${124 + i * 14}" y1="106" x2="${124 + i * 14}" y2="130" stroke="url(#g-copper)" stroke-width="5"/>`).join('')}
+        <rect x="118" y="108" width="84" height="20" rx="4" fill="#9aa2ad"/>${Array.from({ length: 6 }, (_, i) => `<line x1="${124 + i * 14}" y1="106" x2="${124 + i * 14}" y2="130" stroke="#d4874f" stroke-width="5"/>`).join('')}
         <circle cx="160" cy="118" r="8" fill="#5f6773"/></g>
       ${spin ? `<path d="M120 40 A60 60 0 0 1 200 40" fill="none" stroke="var(--c-current)" stroke-width="3" marker-${spin > 0 ? 'end' : 'start'}="url(#m-arrow)"/>` : ''}
       <rect x="140" y="214" width="40" height="12" rx="2" fill="#2b2f36"/>

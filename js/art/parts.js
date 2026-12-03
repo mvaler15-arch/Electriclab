@@ -56,7 +56,7 @@ const base = (x1 = -50, x2 = 50, y1 = -14, y2 = 14) => `<g filter="url(#f-shadow
 /** Signes de polaritat ben visibles al costat dels borns (− a l'esquerra, + a la dreta). */
 const polBadges = () => `<g class="pol"><circle cx="-40" cy="19" r="8.5" fill="#2b2f36" stroke="#fff" stroke-width="1.5"/><text x="-40" y="23.5" text-anchor="middle" class="pol-t">−</text><circle cx="40" cy="19" r="8.5" fill="#d62828" stroke="#fff" stroke-width="1.5"/><text x="40" y="23.5" text-anchor="middle" class="pol-t">+</text></g>`;
 const lead = (pts, w = 1.8, col = '#9aa2ad') => `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const strip = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="url(#g-brass)" stroke-width="4.5" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#8f6716" stroke-width=".7" stroke-linecap="round" opacity=".6"/>`;
+const strip = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#c9a23a" stroke-width="4.5" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#8f6716" stroke-width=".7" stroke-linecap="round" opacity=".6"/>`;
 const tlabel = (x, y, t, cls = 'rl', extra = '') => `<text x="${x}" y="${y}" class="${cls}" text-anchor="middle" ${extra}>${t}</text>`;
 
 /* Colors de les bandes d'un resistor (codi de 4 bandes, tolerància daurada) */
